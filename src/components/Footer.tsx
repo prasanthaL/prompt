@@ -4,6 +4,7 @@ import {
   Sparkles,
   ChevronRight
 } from "lucide-react";
+import CookieSettingsButton from "./CookieSettingsButton";
 
 const XIcon = () => (
   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -209,6 +210,10 @@ export default function Footer() {
             <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy</Link>
             <span>•</span>
             <Link href="/terms-of-service" className="hover:text-white transition-colors">Terms</Link>
+            <span>•</span>
+            <Link href="/ai-policy" className="hover:text-white transition-colors">AI Policy</Link>
+            <span>•</span>
+            <CookieSettingsButton className="text-xs text-white/40 hover:text-white transition-colors cursor-pointer" />
           </div>
 
           <div className="flex items-center gap-3">

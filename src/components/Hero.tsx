@@ -10,7 +10,7 @@ interface HeroProps {
   categoriesCount?: number;
 }
 
-const Hero = ({ promptsCount = 1113, categoriesCount = 35 }: HeroProps) => {
+const Hero = ({ promptsCount = 1113, categoriesCount = 34 }: HeroProps) => {
   const formattedPrompts = promptsCount >= 1000
     ? `${(Math.floor(promptsCount / 100) * 100).toLocaleString()}+`
     : promptsCount >= 100

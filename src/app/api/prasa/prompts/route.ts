@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       isTrending: Boolean(isTrending),
       isLatest: Boolean(isLatest),
       isFeatured: Boolean(isFeatured),
-      author: "Admin",
+      author: "AIPromptNest Editorial Team",
       views: 0,
       likes: 0,
       createdAt: new Date().toISOString(),

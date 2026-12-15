@@ -71,6 +71,17 @@ interface PromptDetailClientProps {
 }
 
 /* ─── Helper: derive display metadata ─────────────────────────── */
+function deriveAspectRatio(text: string, category: string): string {
+  const lower = text.toLowerCase();
+  const cat = category.toLowerCase();
+  if (lower.includes("--ar 16:9") || cat.includes("cinematic") || cat.includes("landscape") || cat.includes("architecture")) return "16:9";
+  if (lower.includes("--ar 9:16") || cat.includes("portrait") || cat.includes("fashion") || cat.includes("women") || cat.includes("men")) return "9:16 / 4:5";
+  if (lower.includes("--ar 4:5")) return "4:5";
+  if (lower.includes("--ar 21:9")) return "21:9";
+  if (cat.includes("product") || cat.includes("food") || cat.includes("logo")) return "1:1";
+  return "1:1";
+}
+
 function derivePromptLength(text: string): string {
   const words = text.trim().split(/\s+/).length;
   if (words < 80) return "Short";
@@ -152,22 +163,22 @@ export default function PromptDetailClient({ prompt }: PromptDetailClientProps) 
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isFullSizeOpen]);
 
-const handleCopy = async () => {
-  try {
-    await navigator.clipboard.writeText(prompt.fullPrompt);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(prompt.fullPrompt);
 
-    window.gtag?.("event", "prompt_copy", {
-      prompt_id: prompt.id,
-      prompt_title: prompt.title,
-      prompt_category: prompt.category,
-    });
+      window.gtag?.("event", "prompt_copy", {
+        prompt_id: prompt.id,
+        prompt_title: prompt.title,
+        prompt_category: prompt.category,
+      });
 
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  } catch (error) {
-    console.error("Failed to copy prompt:", error);
-  }
-};
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy prompt:", error);
+    }
+  };
 
   const handleShare = (method: string) => {
     window.gtag?.("event", "prompt_share", {
@@ -185,6 +196,7 @@ const handleCopy = async () => {
   };
 
   const promptLength = derivePromptLength(prompt.fullPrompt);
+  const aspectRatio = deriveAspectRatio(prompt.fullPrompt, prompt.category);
   const style = deriveStyle(prompt.category);
   const difficulty = deriveDifficulty(prompt.fullPrompt);
   const published = formatPublished(prompt.createdAt);
@@ -196,7 +208,7 @@ const handleCopy = async () => {
   const detailRows = [
     { icon: LayoutGrid, label: "Category", value: prompt.category },
     { icon: Sparkles, label: "Model", value: primaryModel, highlight: true },
-    { icon: Ratio, label: "Aspect Ratio", value: "16:9" },
+    { icon: Ratio, label: "Aspect Ratio", value: aspectRatio },
     { icon: FileText, label: "Prompt Length", value: promptLength },
     { icon: Palette, label: "Style", value: style },
     { icon: Gauge, label: "Difficulty", value: difficulty },
@@ -479,73 +491,40 @@ const handleCopy = async () => {
                 <BookOpen className="w-4 h-4 text-emerald-400" />
               </div>
               <div>
-                <h2 className="prompt-detail-card-title">
-                  {prompt.editorNotes ? "Usage & Variation Guide" : "How To Use"}
-                </h2>
+                <h2 className="prompt-detail-card-title">How To Use This Prompt</h2>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-foreground/30">
-                  {prompt.editorNotes ? "Usage & Variation Guide" : "Reusable Guide"}
+                  Step-by-Step Workflow
                 </span>
               </div>
             </div>
           </div>
 
-          {prompt.editorNotes ? (
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-xs font-black uppercase tracking-wider text-emerald-400 mb-1">
-                  Variation Advice
-                </h3>
-                <p className="text-foreground/75 text-sm leading-relaxed">
-                  {prompt.editorNotes.variationGuide}
-                </p>
-              </div>
+          <ol className="space-y-3">
+            {(prompt.howToUse ?? [
+              "Copy the prompt using the \"Copy Prompt\" button above.",
+              `Open your preferred AI model (${prompt.models && prompt.models.length > 0
+                ? prompt.models[0]
+                : "Gemini or ChatGPT"
+              }) and paste the prompt into the input field.`,
+              "Optionally, customize key variables (such as subject, lighting, or background) to personalize the output.",
+              "Run the prompt and review the result — iterate by tweaking descriptors for different moods or compositions.",
+              "Save or export your favorite generations directly from the AI tool's interface.",
+            ]).map((step, idx) => (
+              <li key={idx} className="flex items-start gap-3">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-black flex items-center justify-center mt-0.5">
+                  {idx + 1}
+                </span>
+                <span className="text-foreground/60 text-sm leading-relaxed">{step}</span>
+              </li>
+            ))}
+          </ol>
 
-              <div className="pt-3 border-t border-white/5">
-                <h3 className="text-xs font-black uppercase tracking-wider text-primary mb-1">
-                  Suggested Variation Example
-                </h3>
-                <div className="p-3 rounded-xl border border-white/10 bg-white/[0.02] font-mono text-xs text-foreground/80 leading-relaxed">
-                  {prompt.editorNotes.exampleTweak}
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2.5 bg-emerald-500/5 border border-emerald-500/15 rounded-2xl px-4 py-3">
-                <AlertCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <p className="text-[12px] text-emerald-400/90 leading-relaxed">
-                  See the full technical analysis below for lighting parameters, composition breakdown, and failure mode fixes.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <>
-              <ol className="space-y-3">
-                {(prompt.howToUse ?? [
-                  "Copy the prompt using the \"Copy Prompt\" button above.",
-                  `Open your preferred AI model (${prompt.models && prompt.models.length > 0
-                    ? prompt.models[0]
-                    : "Gemini or ChatGPT"
-                  }) and paste the prompt into the input field.`,
-                  "Optionally, replace bracketed placeholders (e.g. [subject], [style]) with your own values to personalise the output.",
-                  "Run the prompt and review the result — iterate by tweaking descriptors for different moods or compositions.",
-                  "Save or export your favourite generations directly from the AI tool's interface.",
-                ]).map((step, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <span className="shrink-0 w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-black flex items-center justify-center mt-0.5">
-                      {idx + 1}
-                    </span>
-                    <span className="text-foreground/60 text-sm leading-relaxed">{step}</span>
-                  </li>
-                ))}
-              </ol>
-
-              <div className="flex items-start gap-2.5 bg-amber-500/5 border border-amber-500/15 rounded-2xl px-4 py-3 mt-4">
-                <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <p className="text-[12px] text-amber-400/80 leading-relaxed">
-                  For best results, use this prompt as-is before making edits — the defaults are already optimised.
-                </p>
-              </div>
-            </>
-          )}
+          <div className="flex items-start gap-2.5 bg-amber-500/5 border border-amber-500/15 rounded-2xl px-4 py-3 mt-4">
+            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <p className="text-[12px] text-amber-400/80 leading-relaxed">
+              For best results, generate an initial baseline image with the prompt as-is before modifying individual style or lighting variables.
+            </p>
+          </div>
         </section>
       </div>
 

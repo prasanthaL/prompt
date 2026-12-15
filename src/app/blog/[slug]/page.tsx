@@ -9,6 +9,7 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import blogJsonData from "@/data/blog.json";
 import BlogRenderer from "@/components/blog/BlogRenderer";
@@ -86,8 +87,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: "Article Not Found",
+    title: "Article Not Found | AIPromptNest",
     description: "The requested blog article was not found.",
+    robots: { index: false, follow: true },
   };
 }
 
@@ -279,20 +281,7 @@ export default async function BlogDetail({ params }: PageProps) {
     );
   }
 
-  return (
-    <main className="min-h-screen mesh-gradient flex items-center justify-center p-4">
-      <div className="text-center space-y-6">
-        <h1 className="text-6xl font-bold text-primary">404</h1>
-        <p className="text-xl text-foreground/60">Article not found</p>
-        <Link
-          href="/blog"
-          className="inline-block px-8 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover transition-all"
-        >
-          Back to Blog
-        </Link>
-      </div>
-    </main>
-  );
+  notFound();
 }
 
 // ---------------------------------------------------------------------------

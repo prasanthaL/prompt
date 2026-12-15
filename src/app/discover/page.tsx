@@ -56,6 +56,10 @@ export const metadata: Metadata = {
     creator: "@aipromptnest",
     site: "@aipromptnest",
   },
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 const faqSchema = {

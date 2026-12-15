@@ -42,7 +42,7 @@ export default function PromptBlock({ title, prompt, image, inGrid, slug, href, 
         id={safeId}
         title={title ?? "AI Image Prompt"}
         category={category ?? "Portrait"}
-        author="Admin"
+        author="AIPromptNest Editorial Team"
         image={image}
         views={100}
         likes={50}

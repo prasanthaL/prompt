@@ -1,5 +1,6 @@
 import { getPromptsByCategory, getAllPrompts } from "@/lib/json-db";
 import { categoryToSlug, slugToCategoryName } from "@/lib/category-slugs";
+import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Link from "next/link";
 import Image from "next/image";
@@ -49,6 +50,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // Resolve the best OG image for this category
   const staticMeta = categoryMetaLookup[categorySlug] ?? categoryMetaLookup[rawKey];
   const catConfig = categoriesData.find(c => categoryToSlug(c.name) === categorySlug);
+
+  if (!catConfig && !staticMeta) {
+    return {
+      title: "Category Not Found | AIPromptNest",
+      description: "The requested prompt category could not be found.",
+      robots: { index: false, follow: false },
+    };
+  }
+
   const categoryImagePath = staticMeta?.image ?? catConfig?.image ?? null;
   const ogImageUrl = categoryImagePath
     ? categoryImagePath.startsWith("http")
@@ -154,6 +164,10 @@ export default async function CategoryPage({ params }: PageProps) {
   // Look up metadata assets
   const staticMeta = categoryMetaLookup[categorySlug] ?? categoryMetaLookup[rawKey];
   const catConfig = categoriesData.find(c => categoryToSlug(c.name) === categorySlug);
+
+  if (!catConfig && !staticMeta) {
+    notFound();
+  }
 
   let meta;
   if (staticMeta) {

@@ -317,7 +317,8 @@
     "editorNotes": {
       "whyItWorks": "Clean vector heraldry demands sharp polygonal geometry and disciplined negative space. Integrating a subtle letter 'J' into the mane of a geometric lion head creates an upscale, memorable corporate emblem suitable for high-end hospitality or investment branding.",
       "variationGuide": "Switch the monogram letter from 'J' to 'M' or 'A', or swap the lion mascot for an eagle, stag, or panther. You can also transition the metallic gradient from champagne gold to platinum silver or brushed rose copper.",
-      "failureModes": "Vector logo prompts frequently introduce photorealistic fur textures, complex shaded backgrounds, or messy distorted text. Enforce 'flat minimalist vector mark, sharp geometric angles, pure black solid background, zero typography'."
+      "failureModes": "Vector logo prompts frequently introduce photorealistic fur textures, complex shaded backgrounds, or messy distorted text. Enforce 'flat minimalist vector mark, sharp geometric angles, pure black solid background, zero typography'.",
+      "exampleTweak": "Replace 'metallic gold capital letter J' with 'brushed platinum silver monogram letter M, geometric falcon crest above, matte obsidian background'."
     }
   },
   {

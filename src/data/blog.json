@@ -2240,8 +2240,8 @@
                     "portrait-prompts",
                     "cinematic-prompts",
                     "landscape-prompts",
-                    "street-prompts",
-                    "macro-prompts"
+                    "travel-prompts",
+                    "product-prompts"
                 ]
             }
         ]
